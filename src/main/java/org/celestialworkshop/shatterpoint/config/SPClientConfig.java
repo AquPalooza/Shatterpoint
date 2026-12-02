@@ -1,0 +1,71 @@
+package org.celestialworkshop.shatterpoint.config;
+
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraftforge.common.ForgeConfigSpec;
+import org.celestialworkshop.shatterpoint.client.overlay.WhiteOverlayMode;
+import org.celestialworkshop.shatterpoint.client.popup.DamagePopupManager;
+
+import java.util.List;
+
+public class SPClientConfig {
+    public static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
+    public static final ForgeConfigSpec SPEC;
+
+    public static final ForgeConfigSpec.BooleanValue DISABLE_RED_OVERLAY;
+    public static final ForgeConfigSpec.BooleanValue ENABLE_WHITE_OVERLAY;
+    public static final ForgeConfigSpec.EnumValue<WhiteOverlayMode> WHITE_OVERLAY_OVERLAY_MODE;
+    public static final ForgeConfigSpec.DoubleValue WHITE_OVERLAY_TRANSPARENCY;
+    public static final ForgeConfigSpec.IntValue WHITE_OVERLAY_DURATION;
+    public static final ForgeConfigSpec.IntValue WHITE_OVERLAY_FLASH_COUNT;
+
+    public static final ForgeConfigSpec.DoubleValue POPUP_SCALE;
+    public static final ForgeConfigSpec.BooleanValue USE_DEFAULT_FONT;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> DAMAGE_TYPE_POPUP_COLORS;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> DAMAGE_TYPE_POPUP_EXPRESSIONS;
+
+    static {
+        BUILDER.push("Entity Damage Overlay");
+        {
+            DISABLE_RED_OVERLAY = BUILDER.comment("Disable the vanilla red hurt overlay on damaged entities.").define("Disable Red Overlay", true);
+            ENABLE_WHITE_OVERLAY = BUILDER.comment("Enable the white hurt overlay flash on damaged entities.").define("Enable White Overlay", true);
+            WHITE_OVERLAY_OVERLAY_MODE  = BUILDER.comment("How the white overlay should display.").defineEnum("White Overlay Mode", WhiteOverlayMode.WHITE_FLASH);
+            WHITE_OVERLAY_TRANSPARENCY = BUILDER.comment("Alpha intensity of the white hurt overlay flash (0.0 = disabled, 1.0 = full white overlay).").defineInRange("White Overlay Transparency", 0.5, 0.0, 1.0);
+            WHITE_OVERLAY_DURATION = BUILDER.comment("Total duration of the white hurt overlay flash in ticks.").defineInRange("White Overlay Duration", 7, 1, 200);
+            WHITE_OVERLAY_FLASH_COUNT = BUILDER.comment("Number of times the white hurt overlay flickers during the whole flash duration (Only applicable to the WHITE FLASH overlay mode).").defineInRange("White Overlay Flash Count", 3, 1, 20);
+        }
+        BUILDER.pop();
+
+        BUILDER.push("Damage Popup Particle");
+        {
+            POPUP_SCALE = BUILDER.comment("Overall scale multiplier for the damage popup particle.").defineInRange("Popup Scale", 1.0, 0.1, 10.0);
+            USE_DEFAULT_FONT = BUILDER.comment("Should the damage popup use the default Minecraft font?").define("Use Default Font", false);
+
+            DAMAGE_TYPE_POPUP_COLORS = BUILDER
+                .comment("RGB colors assigned per damage type ID, formatted as \"namespace:damage_type=r,g,b\".")
+                .comment("Unregistered damage types will use the shatterpoint:default configuration. Use \"shatterpoint:critical\" for critical hits.")
+                .defineListAllowEmpty("Damage Source Colors", List.of(
+                    DamagePopupManager.DEFAULT_DAMAGE_TYPE + "=255,255,255",
+                    DamagePopupManager.CRITICAL_DAMAGE_TYPE + "=255,207,33",
+                    DamagePopupManager.HEALING_TYPE + "=33,255,25",
+                    DamageTypes.MOB_ATTACK.location() + "=255,92,92",
+                    DamageTypes.PLAYER_ATTACK.location() + "=255,92,92",
+                    DamageTypes.ARROW.location() + "=222,183,124",
+                    DamageTypes.MAGIC.location() + "=255,33,244"
+                ), entry -> entry instanceof String);
+
+            DAMAGE_TYPE_POPUP_EXPRESSIONS = BUILDER
+                .comment("List of expression words assigned per damage type ID, formatted as \"namespace:damage_type=word1,word2,word3\".")
+                .comment("Unregistered damage types will use the shatterpoint:default configuration. Use \"shatterpoint:critical\" for critical hits.")
+                .defineListAllowEmpty("Damage Source Expressions", List.of(
+                    DamagePopupManager.DEFAULT_DAMAGE_TYPE + "=",
+                    DamagePopupManager.CRITICAL_DAMAGE_TYPE + "=CRIT!,CRUNCH!,KRRR!",
+                    DamageTypes.MOB_ATTACK.location() + "=POW,BAM,OUCH",
+                    DamageTypes.PLAYER_ATTACK.location() + "=POW,BAM,OUCH",
+                    DamageTypes.ARROW.location() + "=POW,SHOT,OUCH"
+                ), entry -> entry instanceof String);
+        }
+        BUILDER.pop();
+
+        SPEC = BUILDER.build();
+    }
+}
