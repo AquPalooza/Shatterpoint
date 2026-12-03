@@ -1,16 +1,19 @@
 package org.celestialworkshop.shatterpoint;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.config.ModConfigEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import org.celestialworkshop.shatterpoint.client.popup.DamagePopupManager;
 import org.celestialworkshop.shatterpoint.client.popup.DamagePopupParticle;
 import org.celestialworkshop.shatterpoint.config.SPClientConfig;
 import org.celestialworkshop.shatterpoint.registry.SPParticleTypes;
 
-@Mod.EventBusSubscriber(modid = Shatterpoint.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = Shatterpoint.MOD_ID, value = Dist.CLIENT)
 public final class SPClientSetup {
 
     @SubscribeEvent

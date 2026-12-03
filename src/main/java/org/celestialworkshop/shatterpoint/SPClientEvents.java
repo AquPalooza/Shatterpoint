@@ -1,8 +1,8 @@
 package org.celestialworkshop.shatterpoint;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.common.EventBusSubscriber;
 
-@Mod.EventBusSubscriber(modid = Shatterpoint.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
+//@EventBusSubscriber(modid = Shatterpoint.MOD_ID, value = Dist.CLIENT)
 public final class SPClientEvents {
 }

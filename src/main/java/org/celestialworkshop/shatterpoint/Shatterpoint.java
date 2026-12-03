@@ -2,13 +2,13 @@ package org.celestialworkshop.shatterpoint;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.loading.FMLEnvironment;
 import org.celestialworkshop.shatterpoint.compat.geckolib.GeckoLibCompat;
 import org.celestialworkshop.shatterpoint.config.SPClientConfig;
 import org.celestialworkshop.shatterpoint.registry.SPParticleTypes;
@@ -21,15 +21,15 @@ public final class Shatterpoint {
     public static final String MOD_NAME = "Shatterpoint";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public Shatterpoint(FMLJavaModLoadingContext context) {
-        IEventBus modEventBus = context.getModEventBus();
-
+    public Shatterpoint(IEventBus modEventBus, ModContainer modContainer) {
         SPParticleTypes.PARTICLE_TYPES.register(modEventBus);
 
-        context.registerConfig(ModConfig.Type.CLIENT, SPClientConfig.SPEC, "shatterpoint/shatterpoint-client.toml");
+        modContainer.registerConfig(ModConfig.Type.CLIENT, SPClientConfig.SPEC, "shatterpoint/shatterpoint-client.toml");
 
-        if (FMLEnvironment.dist == Dist.CLIENT && ModList.get().isLoaded("geckolib")) {
-            GeckoLibCompat.register();
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            if (ModList.get().isLoaded("geckolib")) {
+                GeckoLibCompat.register();
+            }
         }
     }
 

@@ -5,12 +5,13 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.util.FastColor;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import org.celestialworkshop.shatterpoint.client.overlay.WhiteOverlayManager;
+import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.core.animatable.GeoAnimatable;
 import software.bernie.geckolib.event.GeoRenderEvent;
 import software.bernie.geckolib.renderer.GeoRenderer;
 import software.bernie.geckolib.renderer.GeoReplacedEntityRenderer;
@@ -22,7 +23,7 @@ public class GeckoLibCompat {
     }
 
     public static void register() {
-        MinecraftForge.EVENT_BUS.register(GeckoLibCompat.class);
+        NeoForge.EVENT_BUS.register(GeckoLibCompat.class);
     }
 
     @SubscribeEvent
@@ -50,7 +51,7 @@ public class GeckoLibCompat {
             if (alpha <= 0.0F) return;
 
             RenderType overlayType = RenderType.entityTranslucent(this.getTextureResource(animatable));
-            this.getRenderer().reRender(bakedModel, poseStack, bufferSource, animatable, overlayType, bufferSource.getBuffer(overlayType), partialTick, LightTexture.FULL_BRIGHT, WhiteOverlayManager.WHITE_OVERLAY, 1.0F, 1.0F, 1.0F, alpha);
+            this.getRenderer().reRender(bakedModel, poseStack, bufferSource, animatable, overlayType, bufferSource.getBuffer(overlayType), partialTick, LightTexture.FULL_BRIGHT, WhiteOverlayManager.WHITE_OVERLAY, FastColor.ARGB32.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F));
         }
 
         private LivingEntity resolveLivingEntity(T animatable) {

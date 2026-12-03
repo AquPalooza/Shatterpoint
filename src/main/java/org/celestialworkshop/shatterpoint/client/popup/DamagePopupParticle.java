@@ -46,9 +46,11 @@ public class DamagePopupParticle extends Particle {
     protected DamagePopupParticle(ClientLevel level, double x, double y, double z, float damage, ResourceLocation damageType) {
         super(level, x, y, z);
         RandomSource rand = level.random;
-        this.x += rand.nextGaussian() * 0.5D;
-        this.y += rand.nextGaussian() * 0.5D;
-        this.z += rand.nextGaussian() * 0.5D;
+        this.setPos(
+            this.x + rand.nextGaussian() * 0.5D,
+            this.y + rand.nextGaussian() * 0.5D,
+            this.z + rand.nextGaussian() * 0.5D
+        );
         this.xo = this.x;
         this.yo = this.y;
         this.zo = this.z;
@@ -84,9 +86,11 @@ public class DamagePopupParticle extends Particle {
         if (player == null) return;
 
         double eyeY = player.getEyeY();
-        this.x = (player.getX() + this.originX) * 0.5D;
-        this.y = (eyeY + this.originY) * 0.5D;
-        this.z = (player.getZ() + this.originZ) * 0.5D;
+        this.setPos(
+            (player.getX() + this.originX) * 0.5D,
+            (eyeY + this.originY) * 0.5D,
+            (player.getZ() + this.originZ) * 0.5D
+        );
 
         double dx = this.x - player.getX();
         double dy = this.y - eyeY;
@@ -111,7 +115,7 @@ public class DamagePopupParticle extends Particle {
 
         float scale = RenderUtil.easeOut(this.age + partialTicks, 0.0F, 0.001F, this.lifetime, 200.0F * this.quadSize);
         scale = (scale / 2F) * SPClientConfig.POPUP_SCALE.get().floatValue();
-        matrix.scale(-scale, -scale, scale);
+        matrix.scale(scale, -scale, scale);
 
         boolean useDefaultFont = SPClientConfig.USE_DEFAULT_FONT.get();
         Style minecraftTen = Style.EMPTY.withFont(Shatterpoint.id("minecraft_ten"));

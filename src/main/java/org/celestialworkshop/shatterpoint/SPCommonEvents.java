@@ -7,11 +7,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.entity.living.LivingDamageEvent;
-import net.minecraftforge.event.entity.living.LivingHealEvent;
-import net.minecraftforge.event.entity.player.CriticalHitEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
+import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
 import org.celestialworkshop.shatterpoint.client.popup.DamagePopupManager;
 import org.celestialworkshop.shatterpoint.client.popup.DamagePopupParticleData;
 
@@ -19,7 +19,7 @@ import java.util.Collections;
 import java.util.Set;
 import java.util.WeakHashMap;
 
-@Mod.EventBusSubscriber(modid = Shatterpoint.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = Shatterpoint.MOD_ID)
 public final class SPCommonEvents {
 
     private static final Set<Entity> PENDING_CRIT_TARGETS = Collections.newSetFromMap(new WeakHashMap<>());
@@ -32,15 +32,15 @@ public final class SPCommonEvents {
     }
 
     @SubscribeEvent
-    public static void onLivingDamage(LivingDamageEvent event) {
+    public static void onLivingDamage(LivingDamageEvent.Post event) {
         LivingEntity target = event.getEntity();
         if (target.level() instanceof ServerLevel serverLevel) {
             boolean wasCrit = PENDING_CRIT_TARGETS.remove(target);
-            if (event.getAmount() <= 0.0F || !(event.getSource().getEntity() instanceof Player)) return;
+            if (event.getNewDamage() <= 0.0F || !(event.getSource().getEntity() instanceof Player)) return;
 
             Vec3 pos = target.getEyePosition();
             ResourceLocation damageType = wasCrit ? DamagePopupManager.CRITICAL_DAMAGE_TYPE : event.getSource().typeHolder().unwrapKey().map(ResourceKey::location).orElse(DamagePopupManager.DEFAULT_DAMAGE_TYPE);
-            serverLevel.sendParticles(new DamagePopupParticleData(event.getAmount(), damageType), pos.x(), pos.y(), pos.z(), 1, 0.0D, 0.0D, 0.0D, 0.0D);
+            serverLevel.sendParticles(new DamagePopupParticleData(event.getNewDamage(), damageType), pos.x(), pos.y(), pos.z(), 1, 0.0D, 0.0D, 0.0D, 0.0D);
         }
     }
 
@@ -52,7 +52,6 @@ public final class SPCommonEvents {
 
             Vec3 pos = entity.getEyePosition();
             serverLevel.sendParticles(new DamagePopupParticleData(event.getAmount(), DamagePopupManager.HEALING_TYPE), pos.x(), pos.y(), pos.z(), 1, 0.0D, 0.0D, 0.0D, 0.0D);
-
         }
     }
 }

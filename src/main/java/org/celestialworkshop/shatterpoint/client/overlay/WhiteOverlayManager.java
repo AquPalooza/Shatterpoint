@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.util.FastColor;
 import net.minecraft.world.entity.LivingEntity;
 import org.celestialworkshop.shatterpoint.config.SPClientConfig;
 import org.celestialworkshop.shatterpoint.misc.mixinhelpers.IMixinLivingEntity;
@@ -51,6 +52,6 @@ public class WhiteOverlayManager {
         if (alpha <= 0.0F) return;
 
         VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.entityTranslucent(renderer.getTextureLocation(entity)));
-        renderer.getModel().renderToBuffer(poseStack, vertexConsumer, LightTexture.FULL_BRIGHT, WHITE_OVERLAY, 1.0F, 1.0F, 1.0F, alpha);
+        renderer.getModel().renderToBuffer(poseStack, vertexConsumer, LightTexture.FULL_BRIGHT, WHITE_OVERLAY, FastColor.ARGB32.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F));
     }
 }

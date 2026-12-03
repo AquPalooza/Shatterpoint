@@ -1,27 +1,27 @@
 package org.celestialworkshop.shatterpoint.config;
 
 import net.minecraft.world.damagesource.DamageTypes;
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import org.celestialworkshop.shatterpoint.client.overlay.WhiteOverlayMode;
 import org.celestialworkshop.shatterpoint.client.popup.DamagePopupManager;
 
 import java.util.List;
 
 public class SPClientConfig {
-    public static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
-    public static final ForgeConfigSpec SPEC;
+    public static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
+    public static final ModConfigSpec SPEC;
 
-    public static final ForgeConfigSpec.BooleanValue DISABLE_RED_OVERLAY;
-    public static final ForgeConfigSpec.BooleanValue ENABLE_WHITE_OVERLAY;
-    public static final ForgeConfigSpec.EnumValue<WhiteOverlayMode> WHITE_OVERLAY_OVERLAY_MODE;
-    public static final ForgeConfigSpec.DoubleValue WHITE_OVERLAY_TRANSPARENCY;
-    public static final ForgeConfigSpec.IntValue WHITE_OVERLAY_DURATION;
-    public static final ForgeConfigSpec.IntValue WHITE_OVERLAY_FLASH_COUNT;
+    public static final ModConfigSpec.BooleanValue DISABLE_RED_OVERLAY;
+    public static final ModConfigSpec.BooleanValue ENABLE_WHITE_OVERLAY;
+    public static final ModConfigSpec.EnumValue<WhiteOverlayMode> WHITE_OVERLAY_OVERLAY_MODE;
+    public static final ModConfigSpec.DoubleValue WHITE_OVERLAY_TRANSPARENCY;
+    public static final ModConfigSpec.IntValue WHITE_OVERLAY_DURATION;
+    public static final ModConfigSpec.IntValue WHITE_OVERLAY_FLASH_COUNT;
 
-    public static final ForgeConfigSpec.DoubleValue POPUP_SCALE;
-    public static final ForgeConfigSpec.BooleanValue USE_DEFAULT_FONT;
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> DAMAGE_TYPE_POPUP_COLORS;
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> DAMAGE_TYPE_POPUP_EXPRESSIONS;
+    public static final ModConfigSpec.DoubleValue POPUP_SCALE;
+    public static final ModConfigSpec.BooleanValue USE_DEFAULT_FONT;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> DAMAGE_TYPE_POPUP_COLORS;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> DAMAGE_TYPE_POPUP_EXPRESSIONS;
 
     static {
         BUILDER.push("Entity Damage Overlay");
@@ -51,7 +51,7 @@ public class SPClientConfig {
                     DamageTypes.PLAYER_ATTACK.location() + "=255,92,92",
                     DamageTypes.ARROW.location() + "=222,183,124",
                     DamageTypes.MAGIC.location() + "=255,33,244"
-                ), entry -> entry instanceof String);
+                ), () -> "", entry -> entry instanceof String);
 
             DAMAGE_TYPE_POPUP_EXPRESSIONS = BUILDER
                 .comment("List of expression words assigned per damage type ID, formatted as \"namespace:damage_type=word1,word2,word3\".")
@@ -62,7 +62,7 @@ public class SPClientConfig {
                     DamageTypes.MOB_ATTACK.location() + "=POW,BAM,OUCH",
                     DamageTypes.PLAYER_ATTACK.location() + "=POW,BAM,OUCH",
                     DamageTypes.ARROW.location() + "=POW,SHOT,OUCH"
-                ), entry -> entry instanceof String);
+                ), () -> "", entry -> entry instanceof String);
         }
         BUILDER.pop();
 

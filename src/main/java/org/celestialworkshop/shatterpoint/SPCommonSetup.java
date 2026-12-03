@@ -1,7 +1,7 @@
 package org.celestialworkshop.shatterpoint;
 
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.fml.common.EventBusSubscriber;
 
-@Mod.EventBusSubscriber(modid = Shatterpoint.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
+//@EventBusSubscriber(modid = Shatterpoint.MOD_ID)
 public final class SPCommonSetup {
 }
