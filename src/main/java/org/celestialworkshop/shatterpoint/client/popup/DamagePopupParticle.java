@@ -156,6 +156,7 @@ public class DamagePopupParticle extends Particle {
 
         @Override
         public Particle createParticle(@NotNull DamagePopupParticleData data, @NotNull ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+            if (!SPClientConfig.ENABLE_DAMAGE_POPUP.get()) return null;
             return new DamagePopupParticle(level, x, y, z, data.damage(), data.damageType());
         }
     }

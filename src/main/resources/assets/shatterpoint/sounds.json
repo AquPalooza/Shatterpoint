@@ -1,0 +1,8 @@
+{
+  "punch": {
+    "sounds": [
+      "shatterpoint:punch_0",
+      "shatterpoint:punch_1"
+    ]
+  }
+}

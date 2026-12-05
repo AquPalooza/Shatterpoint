@@ -7,6 +7,8 @@
   "client": [
     "LivingEntityMixin",
     "LivingEntityRendererMixin",
+    "compat.astemirlib.AstemirEntityRendererMixin",
+    "compat.astemirlib.BaseRenderLayerMixin",
     "compat.geckolib.GeoEntityRendererMixin",
     "compat.geckolib.GeoReplacedEntityRendererMixin"
   ],

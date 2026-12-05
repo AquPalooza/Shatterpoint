@@ -25,7 +25,7 @@ public class WhiteOverlayManager {
     }
 
     public static boolean shouldRemoveRedOverlay(LivingEntity entity) {
-        return SPClientConfig.DISABLE_RED_OVERLAY.get() && entity.hurtTime > 0 && entity.deathTime <= 0;
+        return !SPClientConfig.ENABLE_RED_OVERLAY.get() && entity.hurtTime > 0 && entity.deathTime <= 0;
     }
 
     public static float getWhiteOverlayAlpha(LivingEntity entity, float partialTick) {

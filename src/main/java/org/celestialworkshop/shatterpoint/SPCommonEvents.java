@@ -22,7 +22,7 @@ import java.util.WeakHashMap;
 @EventBusSubscriber(modid = Shatterpoint.MOD_ID)
 public final class SPCommonEvents {
 
-    private static final Set<Entity> PENDING_CRIT_TARGETS = Collections.newSetFromMap(new WeakHashMap<>());
+    public static final Set<Entity> PENDING_CRIT_TARGETS = Collections.newSetFromMap(new WeakHashMap<>());
 
     @SubscribeEvent
     public static void onCriticalHit(CriticalHitEvent event) {
@@ -31,27 +31,27 @@ public final class SPCommonEvents {
         }
     }
 
-    @SubscribeEvent
-    public static void onLivingDamage(LivingDamageEvent.Post event) {
-        LivingEntity target = event.getEntity();
-        if (target.level() instanceof ServerLevel serverLevel) {
-            boolean wasCrit = PENDING_CRIT_TARGETS.remove(target);
-            if (event.getNewDamage() <= 0.0F || !(event.getSource().getEntity() instanceof Player)) return;
-
-            Vec3 pos = target.getEyePosition();
-            ResourceLocation damageType = wasCrit ? DamagePopupManager.CRITICAL_DAMAGE_TYPE : event.getSource().typeHolder().unwrapKey().map(ResourceKey::location).orElse(DamagePopupManager.DEFAULT_DAMAGE_TYPE);
-            serverLevel.sendParticles(new DamagePopupParticleData(event.getNewDamage(), damageType), pos.x(), pos.y(), pos.z(), 1, 0.0D, 0.0D, 0.0D, 0.0D);
-        }
-    }
-
-    @SubscribeEvent
-    public static void onLivingHeal(LivingHealEvent event) {
-        LivingEntity entity = event.getEntity();
-        if (entity.level() instanceof ServerLevel serverLevel) {
-            if (event.getAmount() <= 0.0F || entity.getHealth() >= entity.getMaxHealth()) return;
-
-            Vec3 pos = entity.getEyePosition();
-            serverLevel.sendParticles(new DamagePopupParticleData(event.getAmount(), DamagePopupManager.HEALING_TYPE), pos.x(), pos.y(), pos.z(), 1, 0.0D, 0.0D, 0.0D, 0.0D);
-        }
-    }
+//    @SubscribeEvent
+//    public static void onLivingDamage(LivingDamageEvent.Post event) {
+//        LivingEntity target = event.getEntity();
+//        if (target.level() instanceof ServerLevel serverLevel) {
+//            boolean wasCrit = PENDING_CRIT_TARGETS.remove(target);
+//            if (event.getNewDamage() <= 0.0F || !(event.getSource().getEntity() instanceof Player)) return;
+//
+//            Vec3 pos = target.getEyePosition();
+//            ResourceLocation damageType = wasCrit ? DamagePopupManager.CRITICAL_DAMAGE_TYPE : event.getSource().typeHolder().unwrapKey().map(ResourceKey::location).orElse(DamagePopupManager.DEFAULT_DAMAGE_TYPE);
+//            serverLevel.sendParticles(new DamagePopupParticleData(event.getNewDamage(), damageType), pos.x(), pos.y(), pos.z(), 1, 0.0D, 0.0D, 0.0D, 0.0D);
+//        }
+//    }
+//
+//    @SubscribeEvent
+//    public static void onLivingHeal(LivingHealEvent event) {
+//        LivingEntity entity = event.getEntity();
+//        if (entity.level() instanceof ServerLevel serverLevel) {
+//            if (event.getAmount() <= 0.0F || entity.getHealth() >= entity.getMaxHealth()) return;
+//
+//            Vec3 pos = entity.getEyePosition();
+//            serverLevel.sendParticles(new DamagePopupParticleData(event.getAmount(), DamagePopupManager.HEALING_TYPE), pos.x(), pos.y(), pos.z(), 1, 0.0D, 0.0D, 0.0D, 0.0D);
+//        }
+//    }
 }

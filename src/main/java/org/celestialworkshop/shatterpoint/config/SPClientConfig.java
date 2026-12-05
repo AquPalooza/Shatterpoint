@@ -11,22 +11,26 @@ public class SPClientConfig {
     public static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
     public static final ModConfigSpec SPEC;
 
-    public static final ModConfigSpec.BooleanValue DISABLE_RED_OVERLAY;
+    public static final ModConfigSpec.BooleanValue ENABLE_RED_OVERLAY;
     public static final ModConfigSpec.BooleanValue ENABLE_WHITE_OVERLAY;
     public static final ModConfigSpec.EnumValue<WhiteOverlayMode> WHITE_OVERLAY_OVERLAY_MODE;
     public static final ModConfigSpec.DoubleValue WHITE_OVERLAY_TRANSPARENCY;
     public static final ModConfigSpec.IntValue WHITE_OVERLAY_DURATION;
     public static final ModConfigSpec.IntValue WHITE_OVERLAY_FLASH_COUNT;
 
+    public static final ModConfigSpec.BooleanValue ENABLE_DAMAGE_POPUP;
     public static final ModConfigSpec.DoubleValue POPUP_SCALE;
     public static final ModConfigSpec.BooleanValue USE_DEFAULT_FONT;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> DAMAGE_TYPE_POPUP_COLORS;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> DAMAGE_TYPE_POPUP_EXPRESSIONS;
 
+    public static final ModConfigSpec.BooleanValue ENABLE_PUNCH_SOUND;
+    public static final ModConfigSpec.BooleanValue ENABLE_GENERIC_HURT_SOUND;
+
     static {
         BUILDER.push("Entity Damage Overlay");
         {
-            DISABLE_RED_OVERLAY = BUILDER.comment("Disable the vanilla red hurt overlay on damaged entities.").define("Disable Red Overlay", true);
+            ENABLE_RED_OVERLAY = BUILDER.comment("Enable the vanilla red hurt overlay on damaged entities.").define("Enable Red Overlay", false);
             ENABLE_WHITE_OVERLAY = BUILDER.comment("Enable the white hurt overlay flash on damaged entities.").define("Enable White Overlay", true);
             WHITE_OVERLAY_OVERLAY_MODE  = BUILDER.comment("How the white overlay should display.").defineEnum("White Overlay Mode", WhiteOverlayMode.WHITE_FLASH);
             WHITE_OVERLAY_TRANSPARENCY = BUILDER.comment("Alpha intensity of the white hurt overlay flash (0.0 = disabled, 1.0 = full white overlay).").defineInRange("White Overlay Transparency", 0.5, 0.0, 1.0);
@@ -37,6 +41,7 @@ public class SPClientConfig {
 
         BUILDER.push("Damage Popup Particle");
         {
+            ENABLE_DAMAGE_POPUP = BUILDER.comment("Enable floating damage and healing popup indicators.").define("Enable Damage Popup", true);
             POPUP_SCALE = BUILDER.comment("Overall scale multiplier for the damage popup particle.").defineInRange("Popup Scale", 1.0, 0.1, 10.0);
             USE_DEFAULT_FONT = BUILDER.comment("Should the damage popup use the default Minecraft font?").define("Use Default Font", false);
 
@@ -63,6 +68,13 @@ public class SPClientConfig {
                     DamageTypes.PLAYER_ATTACK.location() + "=POW,BAM,OUCH",
                     DamageTypes.ARROW.location() + "=POW,SHOT,OUCH"
                 ), () -> "", entry -> entry instanceof String);
+        }
+        BUILDER.pop();
+
+        BUILDER.push("Entity Hit Sound");
+        {
+            ENABLE_PUNCH_SOUND = BUILDER.comment("Play the punch impact sound when an entity takes damage.").define("Enable Punch Sound", true);
+            ENABLE_GENERIC_HURT_SOUND = BUILDER.comment("Enables the vanilla generic hurt sound when the punch sound plays.").define("Enable Generic Hurt Sound", false);
         }
         BUILDER.pop();
 
