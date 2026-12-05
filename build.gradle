@@ -5,6 +5,7 @@ plugins {
     id("eclipse")
     id("idea")
     id("net.neoforged.moddev.legacyforge") version("${legacyforge_plugin_version}")
+    id("me.modmuss50.mod-publish-plugin") version("${publisher_plugin_version}")
 }
 
 group = mod_group
@@ -104,6 +105,7 @@ dependencies {
 
     // COMPAT
     modImplementation("software.bernie.geckolib:geckolib-forge-${minecraft_version}:${geckolib_version}")
+    modImplementation("curse.maven:astemirlib-re-1766105:9704553")
 
     // MISCELLANEOUS
     modRuntimeOnly("curse.maven:configured-457570:5180900")
@@ -169,5 +171,26 @@ publishing {
 
             from components.java
         }
+    }
+}
+
+publishMods {
+    file = reobfJar.archiveFile
+    changelog = providers.provider { file("changelog/${mod_version}.md").exists() ? file("changelog/${mod_version}.md").text : "" }
+    type = STABLE
+    modLoaders.add("forge")
+
+    curseforge {
+        projectId = curseforge_project_id
+        accessToken = project.findProperty("CURSEFORGE_TOKEN") ?: ""
+        minecraftVersions.add(minecraft_version)
+        client = true
+        server = true
+    }
+
+    modrinth {
+        projectId = modrinth_project_id
+        accessToken = project.findProperty("MODRINTH_TOKEN") ?: ""
+        minecraftVersions.add(minecraft_version)
     }
 }
