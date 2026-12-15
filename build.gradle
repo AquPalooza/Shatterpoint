@@ -105,7 +105,7 @@ dependencies {
 
     // COMPAT
     modImplementation("software.bernie.geckolib:geckolib-forge-${minecraft_version}:${geckolib_version}")
-    modImplementation("curse.maven:astemirlib-re-1766105:9704553")
+    modImplementation("curse.maven:astemirlib-re-1766105:10292002")
 
     // MISCELLANEOUS
     modRuntimeOnly("curse.maven:configured-457570:5180900")

@@ -41,6 +41,8 @@ public class DamagePopupParticle extends Particle {
     private final double originX;
     private final double originY;
     private final double originZ;
+    private final int counterDuration;
+    private final int expressionDuration;
     private float quadSize = 1.0F;
 
     protected DamagePopupParticle(ClientLevel level, double x, double y, double z, float damage, ResourceLocation damageType) {
@@ -56,7 +58,6 @@ public class DamagePopupParticle extends Particle {
         this.originY = this.y;
         this.originZ = this.z;
 
-        this.lifetime = 15;
         this.gravity = 0.0F;
 
         this.damage = damage;
@@ -68,6 +69,13 @@ public class DamagePopupParticle extends Particle {
         List<String> defaultExpressions = DamagePopupManager.POPUP_EXPRESSIONS.getOrDefault(DamagePopupManager.DEFAULT_DAMAGE_TYPE, List.of());
         List<String> expressionsList = DamagePopupManager.POPUP_EXPRESSIONS.getOrDefault(damageType, defaultExpressions);
         this.damageExpression = expressionsList.isEmpty() ? null : expressionsList.get(rand.nextInt(expressionsList.size()));
+
+        this.counterDuration = SPClientConfig.COUNTER_DURATION.get();
+        this.expressionDuration = SPClientConfig.EXPRESSION_DURATION.get();
+
+        int effectiveCounterDuration = SPClientConfig.ENABLE_COUNTER.get() ? this.counterDuration : 0;
+        int effectiveExpressionDuration = (SPClientConfig.ENABLE_EXPRESSION.get() && this.damageExpression != null) ? this.expressionDuration : 0;
+        this.lifetime = Math.max(1, Math.max(effectiveCounterDuration, effectiveExpressionDuration));
     }
 
     @Override
@@ -105,42 +113,67 @@ public class DamagePopupParticle extends Particle {
         float pvY = (float) (Mth.lerp(partialTicks, this.yo, this.y) - camPos.y());
         float pvZ = (float) (Mth.lerp(partialTicks, this.zo, this.z) - camPos.z());
 
+        float timeElapsed = this.age + partialTicks;
+        float baseScale = SPClientConfig.POPUP_SCALE.get().floatValue();
+        boolean useDefaultFont = SPClientConfig.USE_DEFAULT_FONT.get();
+        boolean enableOutline = SPClientConfig.ENABLE_POPUP_OUTLINE.get();
+        float outlineDarkness = SPClientConfig.POPUP_OUTLINE_DARKNESS.get().floatValue();
+        Style minecraftTen = Style.EMPTY.withFont(Shatterpoint.id("minecraft_ten"));
+
+        if (SPClientConfig.ENABLE_COUNTER.get() && timeElapsed < this.counterDuration) {
+            this.renderCounter(pvX, pvY, pvZ, renderInfo, font, bufferSource, timeElapsed, baseScale, useDefaultFont, enableOutline, outlineDarkness, minecraftTen);
+        }
+
+        if (SPClientConfig.ENABLE_EXPRESSION.get() && this.damageExpression != null && timeElapsed < this.expressionDuration) {
+            this.renderExpression(pvX, pvY, pvZ, renderInfo, font, bufferSource, timeElapsed, baseScale, useDefaultFont, enableOutline, outlineDarkness, minecraftTen);
+        }
+
+        bufferSource.endBatch();
+    }
+
+    private void renderCounter(float pvX, float pvY, float pvZ, Camera renderInfo, Font font, MultiBufferSource.BufferSource bufferSource, float timeElapsed, float baseScale, boolean useDefaultFont, boolean enableOutline, float outlineDarkness, Style minecraftTen) {
         Matrix4f matrix = new Matrix4f();
         matrix.translate(pvX, pvY, pvZ);
         matrix.rotate(renderInfo.rotation());
 
-        float scale = RenderUtil.easeOut(this.age + partialTicks, 0.0F, 0.001F, this.lifetime, 200.0F * this.quadSize);
-        scale = (scale / 2F) * SPClientConfig.POPUP_SCALE.get().floatValue();
+        float scale = RenderUtil.easeOut(timeElapsed, 0.0F, 0.001F, this.counterDuration, 200.0F * this.quadSize);
+        scale = (scale / 2.0F) * baseScale * SPClientConfig.COUNTER_SCALE.get().floatValue();
         matrix.scale(-scale, -scale, scale);
+        matrix.translate(0.0F, 0.0F, -0.01F);
 
-        boolean useDefaultFont = SPClientConfig.USE_DEFAULT_FONT.get();
-        Style minecraftTen = Style.EMPTY.withFont(Shatterpoint.id("minecraft_ten"));
-
-        // Number
         String format = new DecimalFormat("0.#", DecimalFormatSymbols.getInstance(Locale.ROOT)).format(this.damage);
         MutableComponent number = Component.literal(format);
         if (!useDefaultFont) {
             number.withStyle(minecraftTen);
         }
-        font.drawInBatch8xOutline(number.getVisualOrderText(), -font.width(number) / 2.0F, 0.0F, this.damageNumberColor, Color.BLACK.getRGB(), matrix, bufferSource, LightTexture.FULL_BRIGHT);
+        float yOffset = -SPClientConfig.COUNTER_VERTICAL_OFFSET.get().floatValue();
+        renderPopupText(font, bufferSource, matrix, number, yOffset, this.damageNumberColor, enableOutline, outlineDarkness);
+    }
 
-        // Expression
-        if (this.damageExpression != null) {
-            Matrix4f exprMatrix = new Matrix4f(matrix);
-            if (!useDefaultFont) {
-                exprMatrix.translate(0.0F, -4.0F, 0.0F);
-            }
-            exprMatrix.scale(0.65F, 0.65F, 0.65F);
+    private void renderExpression(float pvX, float pvY, float pvZ, Camera renderInfo, Font font, MultiBufferSource.BufferSource bufferSource, float timeElapsed, float baseScale, boolean useDefaultFont, boolean enableOutline, float outlineDarkness, Style minecraftTen) {
+        Matrix4f matrix = new Matrix4f();
+        matrix.translate(pvX, pvY, pvZ);
+        matrix.rotate(renderInfo.rotation());
 
-            MutableComponent expr = Component.literal(this.damageExpression);
-            if (!useDefaultFont) {
-                expr.withStyle(minecraftTen);
-            }
-            font.drawInBatch8xOutline(expr.getVisualOrderText(), -font.width(expr) / 2.0F, -font.lineHeight, Color.WHITE.getRGB(), Color.BLACK.getRGB(), exprMatrix, bufferSource, LightTexture.FULL_BRIGHT);
+        float scale = RenderUtil.easeOut(timeElapsed, 0.0F, 0.001F, this.expressionDuration, 150.0F * this.quadSize);
+        scale = (scale / 2.0F) * baseScale * SPClientConfig.EXPRESSION_SCALE.get().floatValue();
+        matrix.scale(-scale, -scale, scale);
+
+        float yOffset = -font.lineHeight - (useDefaultFont ? 0.0F : 4.0F) - SPClientConfig.EXPRESSION_VERTICAL_OFFSET.get().floatValue();
+        MutableComponent expr = Component.literal(this.damageExpression);
+        if (!useDefaultFont) {
+            expr.withStyle(minecraftTen);
         }
+        renderPopupText(font, bufferSource, matrix, expr, yOffset, Color.WHITE.getRGB(), enableOutline, outlineDarkness);
+    }
 
-        bufferSource.endBatch();
-
+    private static void renderPopupText(Font font, MultiBufferSource.BufferSource bufferSource, Matrix4f matrix, Component text, float y, int color, boolean enableOutline, float outlineDarkness) {
+        float x = -font.width(text) / 2.0F;
+        if (enableOutline) {
+            font.drawInBatch8xOutline(text.getVisualOrderText(), x, y, color, RenderUtil.darkenColor(color, outlineDarkness), matrix, bufferSource, LightTexture.FULL_BRIGHT);
+        } else {
+            font.drawInBatch(text, x, y, color, false, matrix, bufferSource, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+        }
     }
 
     @Override
@@ -152,7 +185,9 @@ public class DamagePopupParticle extends Particle {
 
         @Override
         public Particle createParticle(@NotNull DamagePopupParticleData data, @NotNull ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            if (!SPClientConfig.ENABLE_DAMAGE_POPUP.get()) return null;
+            if (!SPClientConfig.ENABLE_DAMAGE_POPUP.get() || (!SPClientConfig.ENABLE_COUNTER.get() && !SPClientConfig.ENABLE_EXPRESSION.get())) {
+                return null;
+            }
             return new DamagePopupParticle(level, x, y, z, data.damage(), data.damageType());
         }
     }
