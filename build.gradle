@@ -62,7 +62,7 @@ dependencies {
     implementation "net.neoforged:neoforge:${neo_version}"
 
     implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
-    implementation "curse.maven:astemirlib-re-1766105:9741686"
+    implementation "curse.maven:astemirlib-re-1766105:10291935"
 
     runtimeOnly "curse.maven:configured-457570:7276577"
 }

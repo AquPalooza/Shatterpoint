@@ -21,7 +21,19 @@ public class SPClientConfig {
     public static final ModConfigSpec.BooleanValue ENABLE_DAMAGE_POPUP;
     public static final ModConfigSpec.DoubleValue POPUP_SCALE;
     public static final ModConfigSpec.BooleanValue USE_DEFAULT_FONT;
+    public static final ModConfigSpec.BooleanValue ENABLE_POPUP_OUTLINE;
+    public static final ModConfigSpec.DoubleValue POPUP_OUTLINE_DARKNESS;
+
+    public static final ModConfigSpec.BooleanValue ENABLE_COUNTER;
+    public static final ModConfigSpec.DoubleValue COUNTER_SCALE;
+    public static final ModConfigSpec.IntValue COUNTER_DURATION;
+    public static final ModConfigSpec.DoubleValue COUNTER_VERTICAL_OFFSET;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> DAMAGE_TYPE_POPUP_COLORS;
+
+    public static final ModConfigSpec.BooleanValue ENABLE_EXPRESSION;
+    public static final ModConfigSpec.DoubleValue EXPRESSION_SCALE;
+    public static final ModConfigSpec.IntValue EXPRESSION_DURATION;
+    public static final ModConfigSpec.DoubleValue EXPRESSION_VERTICAL_OFFSET;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> DAMAGE_TYPE_POPUP_EXPRESSIONS;
 
     public static final ModConfigSpec.BooleanValue ENABLE_PUNCH_SOUND;
@@ -44,30 +56,50 @@ public class SPClientConfig {
             ENABLE_DAMAGE_POPUP = BUILDER.comment("Enable floating damage and healing popup indicators.").define("Enable Damage Popup", true);
             POPUP_SCALE = BUILDER.comment("Overall scale multiplier for the damage popup particle.").defineInRange("Popup Scale", 1.0, 0.1, 10.0);
             USE_DEFAULT_FONT = BUILDER.comment("Should the damage popup use the default Minecraft font?").define("Use Default Font", false);
+            ENABLE_POPUP_OUTLINE = BUILDER.comment("Enable outlines around damage popup text.").define("Enable Text Outline", true);
+            POPUP_OUTLINE_DARKNESS = BUILDER.comment("Darkness of the popup text outline (0.0 = same as source color, 1.0 = pure black).").defineInRange("Outline Darkness", 1.0, 0.0, 1.0);
 
-            DAMAGE_TYPE_POPUP_COLORS = BUILDER
-                .comment("RGB colors assigned per damage type ID, formatted as \"namespace:damage_type=r,g,b\".")
-                .comment("Unregistered damage types will use the shatterpoint:default configuration. Use \"shatterpoint:critical\" for critical hits.")
-                .defineListAllowEmpty("Damage Source Colors", List.of(
-                    DamagePopupManager.DEFAULT_DAMAGE_TYPE + "=255,255,255",
-                    DamagePopupManager.CRITICAL_DAMAGE_TYPE + "=255,207,33",
-                    DamagePopupManager.HEALING_TYPE + "=33,255,25",
-                    DamageTypes.MOB_ATTACK.location() + "=255,92,92",
-                    DamageTypes.PLAYER_ATTACK.location() + "=255,92,92",
-                    DamageTypes.ARROW.location() + "=222,183,124",
-                    DamageTypes.MAGIC.location() + "=255,33,244"
-                ), () -> "", entry -> entry instanceof String);
+            BUILDER.push("Damage Counter");
+            {
+                ENABLE_COUNTER = BUILDER.comment("Enable the damage/healing number counter.").define("Enable Counter", true);
+                COUNTER_SCALE = BUILDER.comment("Scale multiplier for the damage counter.").defineInRange("Counter Scale", 1.0, 0.1, 10.0);
+                COUNTER_DURATION = BUILDER.comment("Animation duration of the damage counter in ticks.").defineInRange("Counter Duration", 15, 1, 200);
+                COUNTER_VERTICAL_OFFSET = BUILDER.comment("Vertical offset for the damage counter (positive moves up, negative moves down).").defineInRange("Counter Vertical Offset", 0.0, -100.0, 100.0);
 
-            DAMAGE_TYPE_POPUP_EXPRESSIONS = BUILDER
-                .comment("List of expression words assigned per damage type ID, formatted as \"namespace:damage_type=word1,word2,word3\".")
-                .comment("Unregistered damage types will use the shatterpoint:default configuration. Use \"shatterpoint:critical\" for critical hits.")
-                .defineListAllowEmpty("Damage Source Expressions", List.of(
-                    DamagePopupManager.DEFAULT_DAMAGE_TYPE + "=",
-                    DamagePopupManager.CRITICAL_DAMAGE_TYPE + "=CRIT!,CRUNCH!,KRRR!",
-                    DamageTypes.MOB_ATTACK.location() + "=POW,BAM,OUCH",
-                    DamageTypes.PLAYER_ATTACK.location() + "=POW,BAM,OUCH",
-                    DamageTypes.ARROW.location() + "=POW,SHOT,OUCH"
-                ), () -> "", entry -> entry instanceof String);
+                DAMAGE_TYPE_POPUP_COLORS = BUILDER
+                    .comment("RGB colors assigned per damage type ID, formatted as \"namespace:damage_type=r,g,b\".")
+                    .comment("Unregistered damage types will use the shatterpoint:default configuration. Use \"shatterpoint:critical\" for critical hits.")
+                    .defineListAllowEmpty("Damage Source Colors", List.of(
+                        DamagePopupManager.DEFAULT_DAMAGE_TYPE + "=255,255,255",
+                        DamagePopupManager.CRITICAL_DAMAGE_TYPE + "=255,207,33",
+                        DamagePopupManager.HEALING_TYPE + "=33,255,25",
+                        DamageTypes.MOB_ATTACK.location() + "=255,92,92",
+                        DamageTypes.PLAYER_ATTACK.location() + "=255,92,92",
+                        DamageTypes.ARROW.location() + "=222,183,124",
+                        DamageTypes.MAGIC.location() + "=255,33,244"
+                    ), () -> "", entry -> entry instanceof String);
+            }
+            BUILDER.pop();
+
+            BUILDER.push("Damage Expression");
+            {
+                ENABLE_EXPRESSION = BUILDER.comment("Enable the onomatopoeia expression text.").define("Enable Expression", true);
+                EXPRESSION_SCALE = BUILDER.comment("Scale multiplier for the expression text.").defineInRange("Expression Scale", 0.65, 0.1, 10.0);
+                EXPRESSION_DURATION = BUILDER.comment("Animation duration of the expression text in ticks.").defineInRange("Expression Duration", 10, 1, 200);
+                EXPRESSION_VERTICAL_OFFSET = BUILDER.comment("Vertical offset for the expression text (positive moves up, negative moves down).").defineInRange("Expression Vertical Offset", 0.0, -100.0, 100.0);
+
+                DAMAGE_TYPE_POPUP_EXPRESSIONS = BUILDER
+                    .comment("List of expression words assigned per damage type ID, formatted as \"namespace:damage_type=word1,word2,word3\".")
+                    .comment("Unregistered damage types will use the shatterpoint:default configuration. Use \"shatterpoint:critical\" for critical hits.")
+                    .defineListAllowEmpty("Damage Source Expressions", List.of(
+                        DamagePopupManager.DEFAULT_DAMAGE_TYPE + "=",
+                        DamagePopupManager.CRITICAL_DAMAGE_TYPE + "=CRIT!,CRUNCH!,KRRR!",
+                        DamageTypes.MOB_ATTACK.location() + "=POW,BAM,OUCH",
+                        DamageTypes.PLAYER_ATTACK.location() + "=POW,BAM,OUCH",
+                        DamageTypes.ARROW.location() + "=POW,SHOT,OUCH"
+                    ), () -> "", entry -> entry instanceof String);
+            }
+            BUILDER.pop();
         }
         BUILDER.pop();
 
